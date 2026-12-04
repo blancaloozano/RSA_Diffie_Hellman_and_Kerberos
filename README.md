@@ -139,15 +139,19 @@ Kerberos provides authentication through a trusted third party, the Key Distribu
 ## 7. C1 - The client
 
 ### Results
+Alice successfully authenticated using her correct password and obtained a TGT and a session key. Authentication with an incorrect password was rejected.
 
-<!-- Successful login and wrong password rejection. -->
+The TGS exchange, authenticator generation and AP-REP verification were also tested successfully.
 
 ### Question
 *Where is the wrong password detected, and by whom?*
 
 ### Explanation
+The incorrect password is detected by the KDC during the AS exchange, when it attempts to decrypt the pre-authentication timestamp.
 
-<!-- To be completed. -->
+An incorrect password produces a different long-term key. Consequently, AES-GCM authentication fails during decryption inside `KDC.as_req()`, raising an `InvalidTag` exception.
+
+The KDC rejects the authentication before issuing a TGT.
 
 ## 8. C2 - The service
 

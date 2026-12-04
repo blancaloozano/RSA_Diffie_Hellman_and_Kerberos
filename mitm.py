@@ -1,6 +1,6 @@
 import hashlib
 from basics import xor_bytes
-from dh import safe_prime, dh_keypair, dh_shared
+from dh import dh_keypair, dh_shared
 from rsa import generate_keypair, sign, verify
 
 # B2. Mallory in the middle, and the fix
