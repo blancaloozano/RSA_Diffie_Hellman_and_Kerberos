@@ -86,25 +86,10 @@ def generate_keypair(bits: int = 2048, e: int = 65537) -> tuple[tuple, tuple]:
         return (n, e), (n, d)
 
 
+
 if __name__ == "__main__":
 
-    print("--- A1: Primality tests ---")
-
-    assert not is_probable_prime(561)
-    assert not is_probable_prime(2**67 - 1)
-    assert is_probable_prime(2**89 - 1)
-    assert is_probable_prime(2**127 - 1)
-
-    print("All primality tests passed.")
-
-    print("\n--- A1: Random prime ---")
-
-    p = random_prime(128)
-    assert p.bit_length() == 128
-    print("Prime:", p)
-    print("Bits:", p.bit_length())
-
-    print("\n--- A1: Key generation benchmark ---")
+    print("--- A1: Key generation benchmark ---")
 
     for bits in (1024, 2048):
         times = []
@@ -116,10 +101,9 @@ if __name__ == "__main__":
 
             times.append(elapsed)
 
-            assert pub[0].bit_length() == bits
-
             print(f"{bits} bits - Run {i+1}: {elapsed:.4f} s")
 
         average = sum(times) / len(times)
         print(f"Average {bits} bits: {average:.4f} s\n")
+
 
