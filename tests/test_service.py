@@ -85,6 +85,81 @@ class TestService(unittest.TestCase):
             self.service.accept(
                 self.ticket, authenticator, self.now
             )
+    
+    # C3. The replay cache
+
+    def test_replay_rejected(self):
+        authenticator, t = make_authenticator(
+            self.service_session_key, "alice", self.now
+        )
+
+        self.service.accept(
+            self.ticket, authenticator, self.now
+        )
+
+        with self.assertRaises(PermissionError):
+            self.service.accept(
+                self.ticket, authenticator, self.now + 1
+            )
+
+    def test_fresh_authenticator_accepted(self):
+        authenticator, t = make_authenticator(
+            self.service_session_key, "alice", self.now
+        )
+
+        self.service.accept(
+            self.ticket, authenticator, self.now
+        )
+
+        fresh_authenticator, t = make_authenticator(
+            self.service_session_key, "alice", self.now + 1
+        )
+
+        cname, ap_rep = self.service.accept(
+            self.ticket, fresh_authenticator, self.now + 1
+        )
+
+        self.assertEqual(cname, "alice")
+
+    def test_expired_cache_entries_removed(self):
+        authenticator, t = make_authenticator(
+            self.service_session_key, "alice", self.now
+        )
+
+        self.service.accept(
+            self.ticket, authenticator, self.now
+        )
+
+        fresh_authenticator, t = make_authenticator(
+            self.service_session_key, "alice", self.now + 301
+        )
+
+        self.service.accept(
+            self.ticket, fresh_authenticator, self.now + 301
+        )
+
+        self.assertNotIn(
+            authenticator, self.service.replay_cache
+        )
+
+        self.assertEqual(len(self.service.replay_cache), 1)
+
+    def test_future_authenticator_retention(self):
+        authenticator, t = make_authenticator(
+            self.service_session_key, "alice", self.now + 300
+        )
+
+        self.service.accept(
+            self.ticket, authenticator, self.now
+        )
+
+        with self.assertRaisesRegex(
+            PermissionError, "Replay detected"
+        ):
+            self.service.accept(
+                self.ticket, authenticator, self.now + 600
+            )
+
 
 
 if __name__ == "__main__":

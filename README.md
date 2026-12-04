@@ -13,10 +13,12 @@ python -m pip install cryptography
 To run the automated tests and experiments:
 
 ```bash
-python -m unittest discover -s tests
+
+python -m unittest discover -s tests -v
 python rsa.py
 python dh.py
 python mitm.py
+python service.py
 ```
 
 ## 2. A1 - Primality and key generation
@@ -180,6 +182,11 @@ Local ticket validation improves scalability and allows authentication without c
 
 ## 9. C3 - The replay cache
 
+### Results
+Before implementing the replay cache, the same ticket and authenticator were accepted twice.
+
+After implementing the replay cache, the first authentication was accepted, the replay was rejected, and a fresh authenticator using the same ticket was accepted.
+
 ### Measurements
 
 | Parameter | Value |
@@ -187,14 +194,19 @@ Local ticket validation improves scalability and allows authentication without c
 | Simulation duration | 1200 seconds |
 | Authentications per second | 1 |
 | Total authentications | 1200 |
-| Final cache size | TBD |
+| Final cache size | 301 |
+
+The simulation was performed using the `now` parameter instead of sleeping. Expired entries were removed, preventing the cache from growing indefinitely under the simulated workload.
 
 ### Question
 *For how long must an entry be kept, and why is that not SKEW seconds? What goes wrong if the intranet runs as two copies behind a load balancer, each with its own cache?*
 
 ### Explanation
+Each authenticator must remain in the cache until its timestamp plus SKEW has passed.
 
-<!-- To be completed. -->
+Since timestamps up to 300 seconds in the future are accepted, an authenticator may remain valid for up to 600 seconds after its first acceptance. Keeping entries for only SKEW seconds could allow a replay after premature removal.
+
+If two service instances maintain independent replay caches, an authenticator accepted by one instance could be replayed against the other. A shared replay cache with atomic replay checking and insertion would prevent this problem.
 
 ## 10. Public-key vs. symmetric-key authentication
 
@@ -202,17 +214,22 @@ Local ticket validation improves scalability and allows authentication without c
 *Part B needed Alice to know Bob's public key in advance. Part C authenticated Alice to a service that had never heard of her, with no public key at all. Say what each design has to trust in advance, and what an attacker gains by compromising that one thing.*
 
 ### Explanation
+In Part B, Alice must trust the authenticity of Bob's RSA public key. If an attacker can replace this trusted public key, they can impersonate Bob and perform a Man-in-the-Middle attack. In Part C, both the client and the service trust the KDC and share long-term symmetric keys with it. If the KDC is compromised, an attacker can obtain secret keys, forge tickets and impersonate clients or services across the realm. Therefore, Kerberos centralizes trust in the KDC, while public-key authentication relies on the authenticity of public keys.
 
-<!-- To be completed. -->
+## 11. Limitations and Observations
+
 
 ## 11. Limitations and Observations
 
 - Execution times depend on hardware and system conditions.
-
-<!-- Include final test results and any limitations. -->
+- Textbook RSA and the small Diffie-Hellman parameters are intended for educational purposes and are not suitable for production use.
+- The Kerberos implementation uses the simplified KDC provided in the handout.
+- The replay cache is stored locally in memory and is not shared between service instances.
+- All 30 automated tests passed successfully in 2.117 seconds during local verification.
 
 ## 12. AI Assistance
+ChatGPT and Claude were used throughout this practice to clarify cryptographic concepts, generate initial implementations and automated tests, assist with debugging, review the repository and draft explanations for the report.
 
-OpenAI ChatGPT was used as a supporting tool throughout this practice to clarify cryptographic concepts, provide implementation guidance, assist with debugging and review the code and documentation.
+The suggested code was incorporated manually, reviewed, corrected and tested locally by me. All reported experimental results were obtained from actual local executions.
 
-<!-- Specify the assisted components, modifications made and final local verification. -->
+The original `basics.py` file was reused from Practice 1, and the provided `p4_kdc.py` file was not modified.
