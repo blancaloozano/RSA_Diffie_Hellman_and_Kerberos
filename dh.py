@@ -4,8 +4,8 @@ from rsa import is_probable_prime, random_prime
 
 # B1. The exchage
 
-def safe_prime(bits:int) -> int:
-    "p = 2q + 1 with p and q both prime. Use your own is_probable_prime"
+def safe_prime(bits: int) -> int:
+    """p = 2q + 1 with p and q both prime. Use your own is_probable_prime."""
 
     while True:
         q = random_prime(bits - 1)
@@ -14,7 +14,7 @@ def safe_prime(bits:int) -> int:
         if is_probable_prime(p):
             return p
 
-def dh_keypair(p:int, g:int) -> tuple[int, int]:
+def dh_keypair(p: int, g: int) -> tuple[int, int]:
     private = secrets.randbelow(p-3) + 2
     public = pow(g, private, p)
 
