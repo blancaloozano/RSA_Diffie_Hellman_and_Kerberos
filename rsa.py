@@ -110,6 +110,21 @@ def verify(pub, m: int, s: int) -> bool:
 
     return pow(s, e, n) == m
 
+
+# A3. Textbook RSA is malleable
+
+def forge_product(pub, m1, s1, m2, s2) -> tuple[int, int]:
+    """Given valid signatures s1 on m1 and s2 on m2, return (m, s): a valid
+    signature on a message that was never signed. No private key."""
+
+    n, e = pub
+
+    m = (m1 * m2) % n
+    s = (s1 * s2) % n
+
+    return m, s
+
+
 if __name__ == "__main__":
 
     print("--- A1: Key generation benchmark ---")

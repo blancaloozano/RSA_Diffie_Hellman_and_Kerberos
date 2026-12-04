@@ -4,7 +4,7 @@ import secrets
 from basics import modinv
 from rsa import (
     is_probable_prime, random_prime, generate_keypair,
-    encrypt, decrypt, sign, verify
+    encrypt, decrypt, sign, verify, forge_product
 )
 
 
@@ -91,6 +91,29 @@ class TestRSA(unittest.TestCase):
         self.assertTrue(verify(pub, m, s))
         self.assertFalse(verify(pub, m + 1, s))
 
+    
+    # A3. Textbook RSA is malleable
+
+    def test_forge_product(self):
+        pub = (3233, 17)
+        priv = (3233, 2753)
+
+        m1 = 2
+        m2 = 3
+
+        s1 = sign(priv, m1)
+        s2 = sign(priv, m2)
+
+        self.assertEqual(s1, 1027)
+        self.assertEqual(s2, 1857)
+
+        m, s = forge_product(pub, m1, s1, m2, s2)
+
+        self.assertEqual(m, 6)
+        self.assertEqual(s, 2902)
+
+        self.assertEqual(s, sign(priv, m))
+        self.assertTrue(verify(pub, m, s))
 
 
 if __name__ == "__main__":
