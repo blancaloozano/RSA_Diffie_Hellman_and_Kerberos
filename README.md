@@ -103,15 +103,38 @@ A 256-bit prime is insufficient for secure Diffie-Hellman because the discrete l
 ## 6. B2 - Mallory in the middle, and the fix
 
 ### Results
+The Man-in-the-Middle attack was simulated using three participants (Alice, Bob and Mallory) in a single process, with p = 23 and g = 5.
 
-<!-- MITM attack transcript and signature verification results. -->
+The following transcript was obtained by running `python mitm.py`:
+```text
+--- B2: Man-in-the-middle attack ---
+Alice's public value: 6
+Bob's public value: 16
+Mallory's public value: 14
+Alice sends: Hello Bob!
+Alice's ciphertext: ad48f03ce3706128566c
+Mallory reads: Hello Bob!
+Forwarded ciphertext: d57b6241fb79920a418c
+Bob receives: Hello Bob!
+
+--- B2: Signed Diffie-Hellman ---
+Bob's public value: 18
+Mallory's substituted value: 19
+Original signature accepted: True
+Modified value accepted: False
+Substitution detected: True
+```
+Without authentication, Mallory successfully intercepted, decrypted and re-encrypted Alice's message without Bob detecting the attack.
+
+After introducing RSA signatures, the original public value was accepted, while Mallory's substituted value was rejected.
 
 ### Question
 *What does "Alice knows Bob's public key in advance" mean in practice, and how does Part C get the same guarantee without any public key?*
 
 ### Explanation
+Alice must obtain an authentic copy of Bob's RSA public key through a trusted mechanism, such as a digital certificate or a previously verified key. Otherwise, Mallory could substitute the RSA public key as well.
 
-<!-- To be completed. -->
+Kerberos provides authentication through a trusted third party, the Key Distribution Center (KDC), using symmetric keys and encrypted tickets. Instead of trusting Bob's public key, the participants trust the KDC and their long-term shared keys with it.
 
 ## 7. C1 - The client
 
