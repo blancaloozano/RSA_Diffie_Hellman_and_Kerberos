@@ -156,21 +156,27 @@ The KDC rejects the authentication before issuing a TGT.
 ## 8. C2 - The service
 
 ### Results
+All five cases specified in the handout were successfully tested.
 
 | Case | Expected | Result |
 |---|---|---|
-| Alice's ticket and a fresh authenticator | Accepted | TBD |
-| Alice's ticket, authenticator naming bob | Rejected | TBD |
-| Authenticator dated 301 s in the future | Rejected | TBD |
-| Authenticator dated 120 s in the future | Accepted | TBD |
-| Authenticator made with a random key | Rejected | TBD |
+| Alice's ticket and a fresh authenticator | Accepted | Accepted |
+| Alice's ticket, authenticator naming bob | Rejected | Rejected |
+| Authenticator dated 301 s in the future | Rejected | Rejected |
+| Authenticator dated 120 s in the future | Accepted | Accepted |
+| Authenticator made with a random key | Rejected | Rejected |
+
+Mutual authentication was also successfully verified through the AP-REP response.
 
 ### Question
 *Why does the service never contact the KDC, and what would it cost if it did?*
 
 ### Explanation
+The service shares a long-term secret key with the KDC. This allows it to decrypt the service ticket, recover the session key and validate the client's authenticator independently.
 
-<!-- To be completed. -->
+Contacting the KDC for every authentication would introduce additional network traffic, latency and computational load. It would also make the service dependent on the availability of the KDC.
+
+Local ticket validation improves scalability and allows authentication without continuous communication with the KDC.
 
 ## 9. C3 - The replay cache
 
