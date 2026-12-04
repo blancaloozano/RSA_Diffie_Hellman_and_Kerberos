@@ -45,15 +45,19 @@ RSA with 1024-bit keys no longer provides an adequate security margin against mo
 ## 3. A2 - Encrypt and decrypt
 
 ### Results
+All check values provided in the handout for the toy RSA key were reproduced correctly.
 
-<!-- Toy key results and 50 random message round trips. -->
+The encryption and decryption of 50 random messages under a fresh 2048-bit RSA key were successfully verified. Signature generation, signature verification and invalid message rejection were also tested successfully.
 
 ### Question
 *Textbook RSA is deterministic. Explain why that matters when the message is "yes" or "no".*
 
 ### Explanation
+Textbook RSA is deterministic because encrypting the same message with the same public key always produces the same ciphertext.
 
-<!-- To be completed. -->
+Since the public key is known, an attacker can encrypt both "yes" and "no" and compare the resulting ciphertexts with the intercepted ciphertext. This allows the attacker to identify the original message without knowing the private key.
+
+Randomized padding, such as OAEP, prevents this attack by producing different ciphertexts even when the same message is encrypted multiple times.
 
 ## 4. A3 - Textbook RSA is malleable
 
