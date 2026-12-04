@@ -107,3 +107,27 @@ if __name__ == "__main__":
         print(f"Average {bits} bits: {average:.4f} s\n")
 
 
+# A2. Encrypt and decrypt
+
+def encrypt(pub, m: int) -> int:
+    n, e = pub
+
+    if not 0 <= m < n:
+        raise ValueError("Message must satisfy 0 <= m < n")
+
+    return pow(m, e, n)
+
+def decrypt(priv, c: int) -> int:
+    n, d = priv
+
+    return pow(c, d, n)
+
+def sign(priv, m: int) -> int:
+    n, d = priv
+
+    return pow(m, d, n)
+
+def verify(pub, m: int, s: int) -> bool:
+    n, e = pub
+
+    return pow(s, e, n) == m

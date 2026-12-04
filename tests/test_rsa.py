@@ -1,6 +1,11 @@
 
 import unittest
-from rsa import is_probable_prime, random_prime, generate_keypair
+import secrets
+from basics import modinv
+from rsa import (
+    is_probable_prime, random_prime, generate_keypair,
+    encrypt, decrypt, sign, verify
+)
 
 
 class TestRSA(unittest.TestCase):
@@ -40,6 +45,52 @@ class TestRSA(unittest.TestCase):
         self.assertEqual(pub[0].bit_length(), 1024)
         self.assertEqual(pub[0], priv[0])
         self.assertEqual(pub[1], 65537)
+
+
+    # A2. Encrypt and decrypt
+
+    def test_toy_key(self):
+        p = 61
+        q = 53
+        n = p * q
+        phi = (p - 1) * (q - 1)
+
+        self.assertEqual(n, 3233)
+        self.assertEqual(phi, 3120)
+        self.assertEqual(modinv(17, phi), 2753)
+
+        pub = (3233, 17)
+        priv = (3233, 2753)
+
+        self.assertEqual(encrypt(pub, 65), 2790)
+        self.assertEqual(decrypt(priv, 2790), 65)
+
+    def test_encrypt_invalid_message(self):
+        pub = (3233, 17)
+
+        for m in (-1, 3233, 3234):
+            with self.assertRaises(ValueError):
+                encrypt(pub, m)
+
+    def test_rsa_round_trip(self):
+        pub, priv = generate_keypair(2048)
+
+        for _ in range(50):
+            m = secrets.randbelow(pub[0])
+            c = encrypt(pub, m)
+
+            self.assertEqual(decrypt(priv, c), m)
+
+    def test_sign_and_verify(self):
+        pub = (3233, 17)
+        priv = (3233, 2753)
+
+        m = 65
+        s = sign(priv, m)
+
+        self.assertTrue(verify(pub, m, s))
+        self.assertFalse(verify(pub, m + 1, s))
+
 
 
 if __name__ == "__main__":
