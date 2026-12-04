@@ -85,28 +85,6 @@ def generate_keypair(bits: int = 2048, e: int = 65537) -> tuple[tuple, tuple]:
 
         return (n, e), (n, d)
 
-
-
-if __name__ == "__main__":
-
-    print("--- A1: Key generation benchmark ---")
-
-    for bits in (1024, 2048):
-        times = []
-
-        for i in range(5):
-            start = time.perf_counter()
-            pub, priv = generate_keypair(bits)
-            elapsed = time.perf_counter() - start
-
-            times.append(elapsed)
-
-            print(f"{bits} bits - Run {i+1}: {elapsed:.4f} s")
-
-        average = sum(times) / len(times)
-        print(f"Average {bits} bits: {average:.4f} s\n")
-
-
 # A2. Encrypt and decrypt
 
 def encrypt(pub, m: int) -> int:
@@ -131,3 +109,22 @@ def verify(pub, m: int, s: int) -> bool:
     n, e = pub
 
     return pow(s, e, n) == m
+
+if __name__ == "__main__":
+
+    print("--- A1: Key generation benchmark ---")
+
+    for bits in (1024, 2048):
+        times = []
+
+        for i in range(5):
+            start = time.perf_counter()
+            pub, priv = generate_keypair(bits)
+            elapsed = time.perf_counter() - start
+
+            times.append(elapsed)
+
+            print(f"{bits} bits - Run {i+1}: {elapsed:.4f} s")
+
+        average = sum(times) / len(times)
+        print(f"Average {bits} bits: {average:.4f} s\n")
