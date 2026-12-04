@@ -61,16 +61,19 @@ Randomized padding, such as OAEP, prevents this attack by producing different ci
 
 ## 4. A3 - Textbook RSA is malleable
 
-### Results
 
-<!-- Multiplicative signature forgery and verification. -->
+### Results
+Using the toy RSA key provided in the handout, the signatures 1027 and 1857 corresponding to messages 2 and 3 were combined to obtain a forged signature of 2902 for message 6.
+
+The forged signature matched the signature generated using the private key and was successfully verified using the public key. All results were confirmed by `test_forge_product` in the tests.
 
 ### Question
 *Why does this work, and why does the padding in real RSA signatures (PSS) stop it?*
 
 ### Explanation
+Textbook RSA signatures have a multiplicative property: multiplying two valid signatures modulo n produces a valid signature for the product of their corresponding messages modulo n. This allows an attacker to forge a signature without knowing the private key.
 
-<!-- To be completed. -->
+RSA-PSS prevents this attack by applying a randomized encoding based on hashing and a salt before the RSA operation. This encoding does not preserve the multiplicative relationship between the original messages, making this forgery technique ineffective.
 
 ## 5. B1 - The exchange
 
