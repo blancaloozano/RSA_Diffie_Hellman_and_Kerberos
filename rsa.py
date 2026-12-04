@@ -1,5 +1,5 @@
 import secrets
-from practice1_code.basics import modinv
+from basics import modinv
 import time
 from math import gcd
 
