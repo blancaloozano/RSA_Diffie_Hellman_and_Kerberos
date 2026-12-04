@@ -2,7 +2,7 @@ import secrets
 import time
 from rsa import is_probable_prime, random_prime
 
-# B1. The exchage
+# B1. The exchange
 
 def safe_prime(bits: int) -> int:
     """p = 2q + 1 with p and q both prime. Use your own is_probable_prime."""
@@ -15,10 +15,13 @@ def safe_prime(bits: int) -> int:
             return p
 
 def dh_keypair(p: int, g: int) -> tuple[int, int]:
-    private = secrets.randbelow(p-3) + 2
-    public = pow(g, private, p)
+    while True:
+        private = secrets.randbelow(p - 3) + 2
+        public = pow(g, private, p)
 
-    return private, public
+        if 2 <= public <= p - 2:
+            return private, public
+
 
 def dh_shared(p: int, other_public: int, mine_private: int) -> int:
     if not 2 <= other_public <= p - 2:
