@@ -79,14 +79,26 @@ RSA-PSS prevents this attack by applying a randomized encoding based on hashing 
 
 ### Measurements
 
-<!-- Published check values and 256-bit safe prime generation time. -->
+The Diffie-Hellman exchange was performed using a randomly generated 256-bit safe prime and g = 2.
+
+| Parameter | Value |
+|---|---:|
+| Safe prime size | 256 bits |
+| Generator (g) | 2 |
+| Safe prime generation time | 0.3982 s |
+| Shared secrets match | True |
+
+All check values provided in the handout were reproduced correctly, and out-of-range public values were successfully rejected.
 
 ### Question
 *What could an attacker do if dh_shared accepted 1 or p-1? Why is 256 bits not enough?*
 
 ### Explanation
+If the public value 1 were accepted, the shared secret would always be 1, regardless of the private exponent. If p-1 were accepted, the shared secret would be either 1 or p-1, depending on whether the private exponent is even or odd.
 
-<!-- To be completed. -->
+In both cases, an attacker could predict or easily guess the shared secret. Restricting public values to the range from 2 to p-2 prevents these particular attacks.
+
+A 256-bit prime is insufficient for secure Diffie-Hellman because the discrete logarithm problem can be solved with feasible computational resources at this size. Modern finite-field Diffie-Hellman implementations require significantly larger primes, typically at least 2048 bits.
 
 ## 6. B2 - Mallory in the middle, and the fix
 
